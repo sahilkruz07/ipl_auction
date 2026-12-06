@@ -77,6 +77,15 @@
     return `<span class="badge bg-success">${esc(p.bet.bet_team)} · ₹${fmt(p.bet.bet_amount)} Cr</span>`;
   }
 
+  function tagsHtml(p) {
+    const tags = [];
+    if (p.set_name) tags.push(`<span class="badge bg-primary" title="Set ${esc(p.set_no ?? '')}">${esc(p.set_name)}${p.set_no != null ? ' · Set ' + esc(p.set_no) : ''}</span>`);
+    if (p.role) tags.push(`<span class="badge bg-secondary">${esc(p.role)}</span>`);
+    tags.push(p.is_overseas ? '<span class="badge bg-info">Overseas</span>' : '<span class="badge bg-secondary">Indian</span>');
+    if (p.base_price != null) tags.push(`<span class="badge bg-warning" title="Base price">Base ₹${fmt(p.base_price)} Cr</span>`);
+    return tags.join('');
+  }
+
   function tileHtml(p) {
     const opts = ['<option value="">Select team…</option>']
       .concat(state.teams.map((t) => t.team_name).concat(['UNSOLD']).map((n) =>
@@ -93,8 +102,7 @@
         <button class="btn btn-sm btn-primary reedit">Re-edit</button>
       </div><div class="row-msg"></div>`;
     return `<div class="tile-head"><div class="tile-name">${esc(p.player_name)}</div>
-        <div class="tile-tags"><span class="badge bg-secondary text-capitalize">${esc(p.role)}</span>
-        ${p.is_overseas ? '<span class="badge bg-info">Overseas</span>' : '<span class="badge bg-secondary">Indian</span>'}</div></div>
+        <div class="tile-tags">${tagsHtml(p)}</div></div>
       <div class="cur">${betLabel(p)}</div>${controls}`;
   }
 
@@ -176,9 +184,11 @@
 
   function renderRows() {
     const q = $('#fSearch').value.trim().toLowerCase(), role = $('#fRole').value,
+      setNo = $('#fSetNo').value,
       origin = $('#fOrigin').value, status = $('#fStatus').value;
     const list = state.players.filter((p) =>
-      (!q || p.player_name.toLowerCase().includes(q)) && (!role || p.role === role) &&
+      (!q || p.player_name.toLowerCase().includes(q)) && (!role || String(p.role || '').toLowerCase() === role) &&
+      (!setNo || String(p.set_no ?? '') === setNo) &&
       (!origin || (origin === 'overseas') === p.is_overseas) &&
       (!status || (status === 'bet') === !!p.bet));
     const body = $('#playerRows');
@@ -192,8 +202,16 @@
     if (!r.ok) { toast(r.data.error || 'Failed to load', 'danger'); return; }
     state = r.data;
     $('#lockBanner').classList.toggle('d-none', !state.locked);
+    const roles = [...new Set(state.players.map((p) => String(p.role || '').toLowerCase()).filter(Boolean))].sort();
+    // Set filter lists only the sets present in the data, in auction (set_no) order.
+    const sets = new Map();
+    state.players.forEach((p) => { if (p.set_no != null && !sets.has(p.set_no)) sets.set(p.set_no, p.set_name || ''); });
+    const ordered = [...sets.entries()].sort((a, b) => a[0] - b[0]);
+    $('#fSetNo').insertAdjacentHTML('beforeend', ordered.map(([n, name]) =>
+      `<option value="${esc(n)}">Set ${esc(n)}${name ? ' · ' + esc(name) : ''}</option>`).join(''));
+    $('#fRole').insertAdjacentHTML('beforeend', roles.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join(''));
     renderTeams(); renderProgress(); renderRows();
-    ['#fSearch', '#fRole', '#fOrigin', '#fStatus'].forEach((s) => $(s).addEventListener('input', renderRows));
+    ['#fSearch', '#fSetNo', '#fRole', '#fOrigin', '#fStatus'].forEach((s) => $(s).addEventListener('input', renderRows));
   }
   init();
 })();

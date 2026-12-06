@@ -86,7 +86,7 @@ The limits are based on each team's pre-auction numbers above. They do not chang
 ## 5. During the auction (Phase B)
 
 - The admin enters each player's official result as he is sold: **team + price**, or **UNSOLD**.
-- **Bet Matrix**: every player, his official result (or `Pending`), and every participant's prediction side by side, with the points each one earned.
+- **Bet Matrix**: every player, his official result (or `Pending`), and every participant's prediction side by side, with the points each one earned. Hover over the points to see the breakdown.
 - **Leaderboard**: live ranking. Both pages refresh automatically every 10 seconds.
 - If the admin corrects a result, all scores are recalculated automatically.
 
@@ -96,16 +96,24 @@ The limits are based on each team's pre-auction numbers above. They do not chang
 
 A player is scored only once his official result is in. Players still `Pending` score nothing yet.
 
-For each of your predictions, you earn **Team Points + Price Points**, for a maximum of **27** per player.
+### 6.1 Get the status right first
 
-### 6.1 Team points
+Every prediction is either **SOLD** (you picked a team) or **UNSOLD**. If your status is wrong, the player scores **0**, no matter what else you picked:
 
-| Your team pick | Points |
-|---|---:|
-| Matches the buying team (or you said UNSOLD and he went unsold) | **12** |
-| Anything else | 0 |
+| Official result | Your prediction | Points |
+|---|---|---:|
+| Sold | UNSOLD | **0** |
+| Unsold | Any team | **0** |
 
-### 6.2 Price points
+### 6.2 He was sold and you said sold
+
+**Points = Status (8) + Team (10 or 0) + Price (0 to 18)**, up to **36** per player.
+
+| Part | Rule | Points |
+|---|---|---:|
+| Status | You correctly said he would be sold | **8** |
+| Team | Your team matches the buying team | **10** |
+| Price | Based on price accuracy (table below) | **0 to 18** |
 
 Price accuracy is measured by how far your price is from the actual price, as a share of the actual price:
 
@@ -116,40 +124,47 @@ accuracy = 100% − error        (never below 0%)
 
 | Accuracy | Meaning | Points |
 |---|---|---:|
-| 100% | Exact price | **15** |
-| 90% to under 100% | Within 10% | **9** |
-| 80% to under 90% | Within 20% | **4** |
-| 70% to under 80% | Within 30% | **1** |
-| Below 70% | More than 30% off | 0 |
+| 100% | Exact price | **18** |
+| 85% to under 100% | Within 15% | **10** |
+| 65% to under 85% | Within 35% | **6** |
+| 40% to under 65% | Within 60% | **3** |
+| 15% to under 40% | Within 85% | **1** |
+| Below 15% | More than 85% off | 0 |
 
 Things to know:
 
-- **Price points are scored separately from the team.** You can get the price right with the wrong team and still earn price points.
+- **Price points don't depend on the team.** You can get the price right with the wrong team and still earn the status and price points.
 - **Guessing too high and too low are treated the same.** On a ₹10 Cr player, ₹12 Cr and ₹8 Cr are both 20% off.
-- **Unsold players (actual price ₹0):** a price of ₹0 is exact (15 points). Any price above ₹0 scores 0 price points.
+- Each band includes its lower edge: exactly 85% scores 10, exactly 65% scores 6, and so on.
 - Prices are compared to 2 decimal places (₹0.01 Cr).
 
-### 6.3 Worked examples
+### 6.3 He went unsold and you said UNSOLD
+
+**Points = Status (8) + Unsold bonus (7) = 15.** There is no team or price to score.
+
+### 6.4 Worked examples
 
 Official result: **sold to CSK for ₹10.00 Cr**.
 
-| Your prediction | Team | Accuracy | Price | Total |
-|---|---:|---|---:|---:|
-| CSK · ₹10.00 | 12 | 100% | 15 | **27** |
-| CSK · ₹10.80 | 12 | 92% | 9 | **21** |
-| CSK · ₹8.50 | 12 | 85% | 4 | **16** |
-| CSK · ₹12.50 | 12 | 75% | 1 | **13** |
-| CSK · ₹15.00 | 12 | 50% | 0 | **12** |
-| MI · ₹10.00 | 0 | 100% | 15 | **15** |
-| MI · ₹9.20 | 0 | 92% | 9 | **9** |
-| UNSOLD | 0 | 0% | 0 | **0** |
-| *(no prediction)* | | | | **0** |
+| Your prediction | Status | Team | Accuracy | Price | Total |
+|---|---:|---:|---|---:|---:|
+| CSK · ₹10.00 | 8 | 10 | 100% | 18 | **36** |
+| CSK · ₹10.80 | 8 | 10 | 92% | 10 | **28** |
+| CSK · ₹8.50 | 8 | 10 | 85% | 10 | **28** |
+| CSK · ₹12.50 | 8 | 10 | 75% | 6 | **24** |
+| CSK · ₹15.00 | 8 | 10 | 50% | 3 | **21** |
+| CSK · ₹18.00 | 8 | 10 | 20% | 1 | **19** |
+| CSK · ₹25.00 | 8 | 10 | 0% | 0 | **18** |
+| MI · ₹10.00 | 8 | 0 | 100% | 18 | **26** |
+| MI · ₹9.20 | 8 | 0 | 92% | 10 | **18** |
+| UNSOLD | 0 | 0 | | 0 | **0** |
+| *(no prediction)* | | | | | **0** |
 
 Official result: **UNSOLD**.
 
-| Your prediction | Team | Price | Total |
+| Your prediction | Status | Unsold bonus | Total |
 |---|---:|---:|---:|
-| UNSOLD | 12 | 15 | **27** |
+| UNSOLD | 8 | 7 | **15** |
 | RR · ₹2.00 | 0 | 0 | **0** |
 
 ---
@@ -159,8 +174,8 @@ Official result: **UNSOLD**.
 The leaderboard shows, for each participant:
 
 - **Total Points**
-- **Exact Team Hits**: players where your team pick was right
-- **Exact Price Hits**: players where your price was exact
+- **Exact Team Hits**: sold players where you picked the buying team, plus unsold players you called UNSOLD
+- **Exact Price Hits**: sold players where your price was exact
 - **Players Scored**: how many of your predictions have an official result so far
 
 Ranking order:

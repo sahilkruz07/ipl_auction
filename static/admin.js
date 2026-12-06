@@ -40,6 +40,7 @@
     });
   }
   submitForm('playerForm', '/api/admin/players', (f) => ({
-    player_name: f.get('player_name'), role: f.get('role'), is_overseas: f.get('is_overseas') === 'on' }));
+    player_name: f.get('player_name'), role: f.get('role'), is_overseas: f.get('is_overseas') === 'on',
+    set_no: f.get('set_no'), set_name: f.get('set_name'), base_price: f.get('base_price') }));
   submitForm('userForm', '/api/admin/users', (f) => Object.fromEntries(f.entries()));
 })();

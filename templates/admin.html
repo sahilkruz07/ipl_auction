@@ -28,7 +28,9 @@
             <tbody id="aRows">
             {% for p in players %}
               <tr data-id="{{ p.player_id }}" data-name="{{ p.player_name|lower }}">
-                <td>{{ p.player_name }} {% if p.is_overseas %}<span class="badge bg-info text-dark">OS</span>{% else %}<span class="badge bg-secondary">IND</span>{% endif %}</td>
+                <td>{{ p.player_name }} {% if p.is_overseas %}<span class="badge bg-info text-dark">OS</span>{% else %}<span class="badge bg-secondary">IND</span>{% endif %}
+                  {% if p.set_name %}<span class="badge bg-primary">{{ p.set_name }}{% if p.set_no is not none %} · Set {{ p.set_no }}{% endif %}</span>{% endif %}
+                  {% if p.base_price is not none %}<span class="badge bg-warning">Base ₹{{ '%.2f'|format(p.base_price) }}</span>{% endif %}</td>
                 <td>{{ p.role }}</td>
                 <td>
                   <select class="form-select form-select-sm sold-to">
@@ -53,6 +55,11 @@
         <div class="card-header"><strong>Add player</strong></div>
         <form class="card-body" id="playerForm">
           <input class="form-control mb-2" name="player_name" placeholder="Player name" required maxlength="80">
+          <div class="d-flex gap-2 mb-2">
+            <input class="form-control" name="set_no" type="number" min="1" step="1" placeholder="Set no." required>
+            <input class="form-control" name="set_name" placeholder="Set name (e.g. BA1)" required maxlength="20">
+          </div>
+          <input class="form-control mb-2" name="base_price" type="number" min="0.01" max="100" step="0.01" placeholder="Base price (₹ Cr)" required>
           <select class="form-select mb-2" name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
           <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="is_overseas" id="os"><label class="form-check-label" for="os">Overseas</label></div>
           <button class="btn btn-primary">Add player</button>

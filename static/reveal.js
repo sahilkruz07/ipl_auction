@@ -1,13 +1,19 @@
 (function () {
   const table = document.getElementById('matrix');
 
+  function breakdown(pred) {
+    if (!pred.status_points) return 'Wrong status (sold vs unsold): 0';
+    if (pred.unsold_points) return `Status ${pred.status_points} + Unsold ${pred.unsold_points}`;
+    return `Status ${pred.status_points} + Team ${pred.team_points} + Price ${pred.amount_points}`;
+  }
+
   function cell(pred, p) {
     if (!pred) return '<td class="text-muted text-center">—</td>';
     const label = pred.bet_team === 'UNSOLD' ? 'UNSOLD' : `${esc(pred.bet_team)} · ₹${fmt(pred.bet_amount)}`;
     if (pred.points == null) return `<td>${label}</td>`;
     const cls = pred.points > 0 ? 'cell-hit' : '';
     return `<td class="${cls}">${label}
-      <span class="badge ${pred.points > 0 ? 'bg-success' : 'bg-secondary'} ms-1" title="Team ${pred.team_points} + Amount ${pred.amount_points}">${pred.points} pts</span></td>`;
+      <span class="badge ${pred.points > 0 ? 'bg-success' : 'bg-secondary'} ms-1" title="${esc(breakdown(pred))}">${pred.points} pts</span></td>`;
   }
 
   function render(d) {
